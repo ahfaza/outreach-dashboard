@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Outreach Report</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;min-height:100vh}
+  .page{max-width:900px;margin:0 auto;padding:2rem 1.5rem}
+
+  /* HEADER */
+  .page-header{background:#fff;border:1px solid #e8e8e6;border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1rem}
+  .header-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:1rem}
+  .header-top h1{font-size:20px;font-weight:600}
+  .header-top p{font-size:12px;color:#aaa;margin-top:3px}
+  .status-badge{font-size:11px;padding:4px 12px;border-radius:20px;white-space:nowrap}
+  .badge-ok{background:#F0FDF4;color:#15803D;border:1px solid #bbf7d0}
+  .badge-loading{background:#FEF9C3;color:#854D0E;border:1px solid #fde68a}
+  .badge-err{background:#FEF2F2;color:#B91C1C;border:1px solid #fca5a5}
+  .date-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+  .date-group{display:flex;align-items:center;gap:8px}
+  .date-group label{font-size:12px;color:#888}
+  .date-group input{font-size:13px;padding:6px 10px;border:1px solid #e0e0de;border-radius:8px;outline:none;color:#1a1a1a;background:#f8f8f6}
+  .date-group input:focus{border-color:#4a90d9}
+  .btn-apply{font-size:12px;padding:6px 16px;background:#1a1a1a;color:#fff;border:none;border-radius:8px;cursor:pointer}
+  .btn-apply:hover{background:#333}
+  .btn-apply:disabled{background:#aaa;cursor:not-allowed}
+  .hint{font-size:11px;color:#bbb;margin-top:8px}
+
+  /* OVERALL SUMMARY */
+  .summary-bar{background:#fff;border:1px solid #e8e8e6;border-radius:14px;padding:1rem 1.25rem;margin-bottom:1rem}
+  .summary-bar h3{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#bbb;margin-bottom:10px}
+  .summary-metrics{display:flex;flex-wrap:wrap;gap:8px}
+  .sstat{background:#f8f8f6;border-radius:8px;padding:10px 14px;flex:1;min-width:100px}
+  .sstat .sl{font-size:10px;color:#999;margin-bottom:3px}
+  .sstat .sv{font-size:20px;font-weight:700;color:#1a1a1a}
+
+  /* TABS */
+  .tabs-row{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+  .tab{display:flex;flex-direction:column;align-items:flex-start;padding:10px 16px;background:#fff;border:1px solid #e8e8e6;border-radius:12px;cursor:pointer;transition:all .15s;min-width:120px;flex:1}
+  .tab:hover{border-color:#ccc;background:#fafaf9}
+  .tab.active{background:#1a1a1a;border-color:#1a1a1a}
+  .tab-name{font-size:13px;font-weight:600;color:#1a1a1a}
+  .tab.active .tab-name{color:#fff}
+  .tab-meta{display:flex;align-items:center;gap:6px;margin-top:4px}
+  .tab-leads{font-size:11px;color:#888}
+  .tab.active .tab-leads{color:#aaa}
+  .tab-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;background:#ef4444}
+
+  /* PRODUCT SUMMARY */
+  .product-summary{background:#fff;border:1px solid #e8e8e6;border-radius:14px;padding:1rem 1.25rem;margin-bottom:1rem}
+  .ps-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+  .ps-title{display:flex;align-items:center;gap:10px}
+  .ps-title h2{font-size:15px;font-weight:600}
+  .spoc-row{display:flex;align-items:center;gap:6px}
+  .spoc-lbl{font-size:11px;color:#aaa}
+  .spoc-val{font-size:12px;font-weight:500;color:#555;background:#f8f8f6;padding:2px 8px;border-radius:6px}
+  .badges{display:flex;flex-wrap:wrap;gap:5px}
+  .badge{font-size:11px;padding:3px 9px;border-radius:20px;white-space:nowrap}
+
+  /* CARD */
+  .card{background:#fff;border:1px solid #e8e8e6;border-radius:14px;overflow:hidden}
+  .card-body{padding:1rem 1.25rem}
+  .section{margin-bottom:1rem}
+  .section:last-child{margin-bottom:0}
+  .stitle{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#bbb;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid #f0f0ee;display:flex;align-items:center;gap:6px}
+  .stitle .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+  .mgrid{display:grid;gap:7px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g5{grid-template-columns:repeat(5,1fr)}
+
+  .mbox{background:#f8f8f6;border-radius:8px;padding:8px 10px}
+  .mbox label{display:block;font-size:10px;color:#999;margin-bottom:3px}
+  .mbox .val{font-size:16px;font-weight:600;color:#1a1a1a}
+  .mbox .val.accent{color:#2563EB}
+
+  .tgrid{display:flex;flex-wrap:wrap;gap:8px}
+  .titem{background:#f8f8f6;border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:5px;min-width:110px}
+  .titem label{font-size:10px;color:#999}
+  .tval{font-size:12px;font-weight:600;padding:3px 10px;border-radius:6px;display:inline-block}
+  .tval.yes,.tval.live{background:#F0FDF4;color:#15803D}
+  .tval.no,.tval.off{background:#FEF2F2;color:#B91C1C}
+  .tval.na{background:#f8f8f6;color:#aaa}
+
+  .divider{border:none;border-top:1px solid #f0f0ee;margin:.75rem 0}
+
+  /* LOADING SKELETON */
+  .skeleton{background:linear-gradient(90deg,#f0f0ee 25%,#e8e8e6 50%,#f0f0ee 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:4px;height:20px;width:60%}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+  .no-data{text-align:center;padding:2rem;color:#aaa;font-size:13px}
+
+  @media(max-width:600px){
+    .g4,.g5{grid-template-columns:repeat(2,1fr)}
+    .tab{min-width:80px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div class="header-top">
+      <div>
+        <h1>Team outreach report</h1>
+        <p>Activity dashboard — all products</p>
+      </div>
+      <span class="status-badge badge-loading" id="status-badge">⟳ Connecting...</span>
+    </div>
+    <div class="date-controls">
+      <div class="date-group"><label>From</label><input type="date" id="date-from"></div>
+      <div class="date-group"><label>To</label><input type="date" id="date-to"></div>
+      <button class="btn-apply" id="btn-apply" onclick="fetchAndRender()">Apply</button>
+    </div>
+    <p class="hint">Data pulled from Google Sheets · Updates when you change the date range</p>
+  </div>
+
+  <!-- OVERALL SUMMARY -->
+  <div class="summary-bar">
+    <h3>Overall summary — all products</h3>
+    <div class="summary-metrics">
+      <div class="sstat"><div class="sl">Emails sent</div><div class="sv" id="sum-sent">—</div></div>
+      <div class="sstat"><div class="sl">Total leads</div><div class="sv" id="sum-leads">—</div></div>
+      <div class="sstat"><div class="sl">Meetings scheduled</div><div class="sv" id="sum-meet-s">—</div></div>
+      <div class="sstat"><div class="sl">Meetings done</div><div class="sv" id="sum-meet-d">—</div></div>
+      <div class="sstat"><div class="sl">Phone calls</div><div class="sv" id="sum-calls">—</div></div>
+      <div class="sstat"><div class="sl">LinkedIn outreach</div><div class="sv" id="sum-li">—</div></div>
+      <div class="sstat"><div class="sl">Social posts</div><div class="sv" id="sum-posts">—</div></div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs-row">
+    <div class="tab active" onclick="switchTab('adf')" id="tab-adf">
+      <span class="tab-name">ADF</span>
+      <div class="tab-meta"><span class="tab-dot" id="dot-adf"></span><span class="tab-leads" id="meta-adf">— leads</span></div>
+    </div>
+    <div class="tab" onclick="switchTab('icf')" id="tab-icf">
+      <span class="tab-name">SEMP (ICF)</span>
+      <div class="tab-meta"><span class="tab-dot" id="dot-icf"></span><span class="tab-leads" id="meta-icf">— leads</span></div>
+    </div>
+    <div class="tab" onclick="switchTab('sb')" id="tab-sb">
+      <span class="tab-name">Speaker Bureau</span>
+      <div class="tab-meta"><span class="tab-dot" id="dot-sb"></span><span class="tab-leads" id="meta-sb">— leads</span></div>
+    </div>
+    <div class="tab" onclick="switchTab('fac')" id="tab-fac">
+      <span class="tab-name">FindACoach</span>
+      <div class="tab-meta"><span class="tab-dot" id="dot-fac"></span><span class="tab-leads" id="meta-fac">— leads</span></div>
+    </div>
+  </div>
+
+  <!-- PANELS -->
+  <div id="panels"></div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// CONFIG — replace with your Apps Script URL
+// ─────────────────────────────────────────────
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwKRI8w_7-PSjqY28nuAQm0Zv6hx9LlU7P9tzCiKULuaMzHtTw0yDL1U_pucikQBdoXNw/exec';
+
+const PRODUCTS = [
+  { id:'adf',  label:'ADF',            color:'#1D4ED8', bg:'#EFF6FF' },
+  { id:'icf',  label:'SEMP (ICF)',      color:'#15803D', bg:'#F0FDF4' },
+  { id:'sb',   label:'Speaker Bureau',  color:'#9D174D', bg:'#FDF2F8' },
+  { id:'fac',  label:'FindACoach (FAC)',color:'#5B21B6', bg:'#F5F3FF' },
+];
+
+const SPOCS = ['Ritendra','Surabhi','Dipti','Sashvi','Akshay','Bhumi','Kashish','Riya'];
+let activeTab = 'adf';
+let allData = {}; // { adf: [...rows], icf: [...rows], ... }
+
+// ─────────────────────────────────────────────
+// Date helpers
+// ─────────────────────────────────────────────
+function toISO(d){ return d.toISOString().split('T')[0]; }
+function initDates(){
+  const to = new Date();
+  const from = new Date(); from.setDate(from.getDate()-6);
+  document.getElementById('date-from').value = toISO(from);
+  document.getElementById('date-to').value   = toISO(to);
+}
+function getDateRange(){
+  return {
+    from: document.getElementById('date-from').value,
+    to:   document.getElementById('date-to').value
+  };
+}
+
+// ─────────────────────────────────────────────
+// Fetch from Apps Script
+// ─────────────────────────────────────────────
+async function fetchAndRender(){
+  if(SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL_HERE'){
+    // Demo mode — use existing hardcoded data
+    loadDemoData();
+    renderAll();
+    setStatus('ok','Demo mode — connect sheet to go live');
+    return;
+  }
+  setStatus('loading','⟳ Loading...');
+  document.getElementById('btn-apply').disabled = true;
+  const {from, to} = getDateRange();
+  try {
+    const res = await fetch(`${SCRIPT_URL}?from=${from}&to=${to}`);
+    const json = await res.json();
+    if(json.error) throw new Error(json.error);
+    allData = json;
+    renderAll();
+    setStatus('ok','✓ Live data · '+new Date().toLocaleTimeString());
+  } catch(e) {
+    setStatus('err','⚠ Could not load data');
+    console.error(e);
+  }
+  document.getElementById('btn-apply').disabled = false;
+}
+
+function setStatus(type, msg){
+  const el = document.getElementById('status-badge');
+  el.textContent = msg;
+  el.className = 'status-badge ' + (type==='ok'?'badge-ok':type==='loading'?'badge-loading':'badge-err');
+}
+
+// ─────────────────────────────────────────────
+// Demo data (used until sheet is connected)
+// ─────────────────────────────────────────────
+function loadDemoData(){
+  allData = {
+    adf:{ spoc:'Akshay', emailSent:428, emailOpenRate:37, emailClickRate:0, emailLeads:11, emailMeetS:4, phoneCalls:0, phoneLeads:0, phoneMeetD:0, liOut:47, liLeads:0, liMeetS:0, liMeetD:2, adsSearch:'No', adsDisplay:'No', socialActive:'No', socialPosts:0, mailchimp:'Off' },
+    icf:{ spoc:'Surabhi', emailSent:806, emailOpenRate:34, emailClickRate:0, emailLeads:4, emailMeetS:1, phoneCalls:151, phoneLeads:4, phoneMeetD:0, liOut:201, liLeads:0, liMeetS:0, liMeetD:0, adsSearch:'No', adsDisplay:'No', socialActive:'No', socialPosts:0, mailchimp:'Live' },
+    sb: { spoc:'Dipti', emailSent:47461, emailOpenRate:10.5, emailClickRate:0.9, emailLeads:0, emailMeetS:0, phoneCalls:0, phoneLeads:0, phoneMeetD:0, liOut:0, liLeads:0, liMeetS:0, liMeetD:0, adsSearch:'No', adsDisplay:'No', socialActive:'No', socialPosts:0, mailchimp:'Live' },
+    fac:{ spoc:'Ritendra', emailSent:2467, emailOpenRate:10, emailClickRate:0, emailLeads:1, emailMeetS:0, phoneCalls:0, phoneLeads:0, phoneMeetD:0, liOut:0, liLeads:0, liMeetS:0, liMeetD:0, adsSearch:'No', adsDisplay:'No', socialActive:'No', socialPosts:0, mailchimp:'Live' },
+  };
+}
+
+// ─────────────────────────────────────────────
+// Render
+// ─────────────────────────────────────────────
+function renderAll(){
+  renderOverallSummary();
+  PRODUCTS.forEach(p => renderTabMeta(p));
+  renderPanel(activeTab);
+}
+
+function getD(p){ return allData[p.id] || {}; }
+function num(v){ return parseFloat(v)||0; }
+function fmt(v){ return Number.isInteger(v) ? v.toLocaleString() : v; }
+
+function renderOverallSummary(){
+  const ids = PRODUCTS.map(p=>p.id);
+  const sum = (fn) => ids.reduce((a,id)=>a+num(fn(allData[id]||{})),0);
+  const avg = (fn) => {
+    const vals = ids.map(id=>num(fn(allData[id]||{}))).filter(v=>v>0);
+    return vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1) : 0;
+  };
+  setText('sum-sent',    num(sum(d=>d.emailSent)).toLocaleString());
+  setText('sum-leads',   sum(d=>num(d.emailLeads)+num(d.phoneLeads)+num(d.liLeads)));
+  setText('sum-meet-s',  sum(d=>num(d.emailMeetS)+num(d.liMeetS)));
+  setText('sum-meet-d',  sum(d=>num(d.phoneMeetD)+num(d.liMeetD)));
+  setText('sum-calls',   sum(d=>d.phoneCalls));
+  setText('sum-li',      sum(d=>d.liOut));
+  setText('sum-posts',   sum(d=>d.socialPosts));
+}
+
+function renderTabMeta(p){
+  const d = getD(p);
+  const leads = num(d.emailLeads)+num(d.phoneLeads)+num(d.liLeads);
+  setText('meta-'+p.id, leads+(leads===1?' lead':' leads'));
+  document.getElementById('dot-'+p.id).style.background = leads>0?'#22c55e':'#ef4444';
+}
+
+function renderPanel(pid){
+  const p = PRODUCTS.find(x=>x.id===pid);
+  const d = allData[pid] || {};
+  const leads = num(d.emailLeads)+num(d.phoneLeads)+num(d.liLeads);
+  const meetS = num(d.emailMeetS)+num(d.liMeetS);
+  const meetD = num(d.phoneMeetD)+num(d.liMeetD);
+  const autoLive = (d.mailchimp||'').toLowerCase()==='live';
+
+  const html = `
+  <div class="product-summary">
+    <div class="ps-header">
+      <div class="ps-title">
+        <h2>${p.label}</h2>
+        <div class="spoc-row">
+          <span class="spoc-lbl">SPOC:</span>
+          <span class="spoc-val">${d.spoc||'—'}</span>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge" style="background:${p.bg};color:${p.color};">Email · Phone · LinkedIn · Ads · Social</span>
+        <span class="badge" style="background:${autoLive?'#F0FDF4':'#FEF2F2'};color:${autoLive?'#15803D':'#B91C1C'};">
+          ● Automation ${autoLive?'live':'off'}
+        </span>
+      </div>
+    </div>
+    <div class="summary-metrics">
+      <div class="sstat"><div class="sl">Emails sent</div><div class="sv">${num(d.emailSent).toLocaleString()||'—'}</div></div>
+      <div class="sstat"><div class="sl">Total leads</div><div class="sv">${leads}</div></div>
+      <div class="sstat"><div class="sl">Meetings scheduled</div><div class="sv">${meetS}</div></div>
+      <div class="sstat"><div class="sl">Meetings done</div><div class="sv">${meetD}</div></div>
+      <div class="sstat"><div class="sl">Phone calls</div><div class="sv">${num(d.phoneCalls)||'—'}</div></div>
+      <div class="sstat"><div class="sl">LinkedIn outreach</div><div class="sv">${num(d.liOut)||'—'}</div></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-body">
+
+    <div class="section">
+      <div class="stitle"><span class="dot" style="background:#2563EB"></span>Email outreach</div>
+      <div class="mgrid g5">
+        ${mbox('Sent', num(d.emailSent).toLocaleString())}
+        ${mbox('Open rate', (d.emailOpenRate||0)+'%', true)}
+        ${mbox('Click rate', num(d.emailClickRate)>0?d.emailClickRate+'%':'—', true)}
+        ${mbox('Leads', d.emailLeads||0)}
+        ${mbox('Meetings scheduled', d.emailMeetS||0)}
+      </div>
+    </div>
+    <hr class="divider">
+
+    <div class="section">
+      <div class="stitle"><span class="dot" style="background:#16a34a"></span>Phone</div>
+      <div class="mgrid g3">
+        ${mbox('Calls made', d.phoneCalls||0)}
+        ${mbox('Leads', d.phoneLeads||0)}
+        ${mbox('Meetings done', d.phoneMeetD||0)}
+      </div>
+    </div>
+    <hr class="divider">
+
+    <div class="section">
+      <div class="stitle"><span class="dot" style="background:#0077B5"></span>LinkedIn</div>
+      <div class="mgrid g4">
+        ${mbox('Total outreach', d.liOut||0)}
+        ${mbox('Leads', d.liLeads||0)}
+        ${mbox('Meetings scheduled', d.liMeetS||0)}
+        ${mbox('Meetings done', d.liMeetD||0)}
+      </div>
+    </div>
+    <hr class="divider">
+
+    <div class="section">
+      <div class="stitle"><span class="dot" style="background:#f59e0b"></span>Ads</div>
+      <div class="tgrid">
+        ${tbox('Search ads', d.adsSearch)}
+        ${tbox('Display ads', d.adsDisplay)}
+      </div>
+    </div>
+    <hr class="divider">
+
+    <div class="section">
+      <div class="stitle"><span class="dot" style="background:#ec4899"></span>Social media</div>
+      <div class="tgrid">
+        ${tbox('Posting active', d.socialActive)}
+        ${mbox('Posts today', d.socialPosts||0)}
+      </div>
+    </div>
+    <hr class="divider">
+
+    <div class="section">
+      <div class="stitle"><span class="dot" style="background:#f97316"></span>Mailchimp automation</div>
+      <div class="tgrid">
+        ${tbox('Status', d.mailchimp||'—')}
+      </div>
+    </div>
+
+  </div></div>`;
+
+  document.getElementById('panels').innerHTML = html;
+}
+
+function mbox(label, val, accent=false){
+  return `<div class="mbox"><label>${label}</label><div class="val${accent?' accent':''}">${val}</div></div>`;
+}
+function tbox(label, val){
+  const v = (val||'').toString().toLowerCase();
+  const cls = ['yes','live'].includes(v)?'yes':['no','off'].includes(v)?'no':'na';
+  return `<div class="titem"><label>${label}</label><span class="tval ${cls}">${val||'—'}</span></div>`;
+}
+function setText(id, val){ const el=document.getElementById(id); if(el) el.textContent=val; }
+
+// ─────────────────────────────────────────────
+// Tab switching
+// ─────────────────────────────────────────────
+function switchTab(pid){
+  activeTab = pid;
+  PRODUCTS.forEach(p=>{
+    document.getElementById('tab-'+p.id).classList.toggle('active', p.id===pid);
+  });
+  renderPanel(pid);
+}
+
+// ─────────────────────────────────────────────
+// Init
+// ─────────────────────────────────────────────
+initDates();
+fetchAndRender();
+</script>
+</body>
+</html>
